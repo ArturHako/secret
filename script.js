@@ -6,8 +6,13 @@
   const input = document.getElementById('word-input');
   const statusMessage = document.getElementById('status-message');
   const attemptCounter = document.getElementById('attempt-counter');
+  const globalCounter = document.getElementById('global-counter');
   const particlesRoot = document.getElementById('particles');
   const appShell = document.getElementById('app');
+
+  const COUNTER_NAMESPACE = 'secret-word-hunt';
+  const COUNTER_KEY = 'global-attempts';
+  const GLOBAL_COUNTER_ENDPOINT = `https://api.countapi.xyz`;
 
   let attempts = 0;
   let resetTimeoutId = null;
@@ -72,6 +77,61 @@
     }, 250);
   };
 
+  const renderGlobalAttempts = (value) => {
+    globalCounter.textContent = typeof value === 'number' && Number.isFinite(value)
+      ? value.toLocaleString('en-US')
+      : '—';
+    globalCounter.closest('.global-counter').setAttribute('aria-busy', 'false');
+  };
+
+  const cacheGlobalValue = (value) => {
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      localStorage.setItem('globalAttempts', String(value));
+    }
+  };
+
+  const getCachedGlobalValue = () => {
+    const cached = localStorage.getItem('globalAttempts');
+    const parsed = Number.parseInt(cached, 10);
+    return Number.isFinite(parsed) ? parsed : null;
+  };
+
+  const fetchGlobalAttempts = async () => {
+    try {
+      const response = await fetch(`${GLOBAL_COUNTER_ENDPOINT}/get/${COUNTER_NAMESPACE}/${COUNTER_KEY}`, {
+        cache: 'no-store',
+      });
+      if (!response.ok) {
+        throw new Error('Failed to fetch counter');
+      }
+      const data = await response.json();
+      cacheGlobalValue(data.value);
+      renderGlobalAttempts(data.value);
+    } catch (error) {
+      console.error('Unable to load global attempts', error);
+      const cachedValue = getCachedGlobalValue();
+      if (cachedValue !== null) {
+        renderGlobalAttempts(cachedValue);
+      }
+    }
+  };
+
+  const incrementGlobalAttempts = async () => {
+    try {
+      const response = await fetch(`${GLOBAL_COUNTER_ENDPOINT}/hit/${COUNTER_NAMESPACE}/${COUNTER_KEY}`, {
+        cache: 'no-store',
+      });
+      if (!response.ok) {
+        throw new Error('Failed to increment counter');
+      }
+      const data = await response.json();
+      cacheGlobalValue(data.value);
+      renderGlobalAttempts(data.value);
+    } catch (error) {
+      console.error('Unable to increment global attempts', error);
+    }
+  };
+
   const handleSuccess = () => {
     if (resetTimeoutId) {
       clearTimeout(resetTimeoutId);
@@ -104,6 +164,7 @@
     const value = sanitizeText(input.value.trim());
     attempts += 1;
     updateAttempts();
+    incrementGlobalAttempts();
 
     const enteredHash = await hashText(value);
     const isCorrect = enteredHash === SECRET_HASH;
@@ -141,4 +202,6 @@
   }, 3500);
 
   updateAttempts();
+  renderGlobalAttempts(getCachedGlobalValue());
+  fetchGlobalAttempts();
 })();
