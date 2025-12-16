@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const SECRET_WORD = 'խաղող';
+  const SECRET_HASH = '712ea8f50208e6a67d3ab685c46d80076efedf6069e7c9662612f5d3d4937dc8';
   const form = document.getElementById('word-form');
   const input = document.getElementById('word-input');
   const statusMessage = document.getElementById('status-message');
@@ -10,6 +10,15 @@
   const appShell = document.getElementById('app');
 
   let attempts = 0;
+  let resetTimeoutId = null;
+
+  const hashText = async (value) => {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(value);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    const bytes = Array.from(new Uint8Array(hashBuffer));
+    return bytes.map((byte) => byte.toString(16).padStart(2, '0')).join('');
+  };
 
   const sanitizeText = (value) => {
     const div = document.createElement('div');
@@ -49,7 +58,7 @@
   };
 
   const updateAttempts = () => {
-    attemptCounter.textContent = attempts > 0 ? `Attempts: ${attempts}` : '';
+    attemptCounter.textContent = attempts > 0 ? `Փորձեր՝ ${attempts}` : '';
   };
 
   const setState = (state, message) => {
@@ -64,27 +73,40 @@
   };
 
   const handleSuccess = () => {
-    setState('state-success', 'Correct! 🍇 You found the word.');
+    if (resetTimeoutId) {
+      clearTimeout(resetTimeoutId);
+      resetTimeoutId = null;
+    }
+    setState('state-success', 'Ճիշտ է! 🍇 Գաղտնի բառը գտնված է։');
     spawnParticles('#d2fff0');
     addWave(true);
   };
 
   const handleFailure = () => {
-    setState('state-failure', 'Wrong word. Try again.');
+    setState('state-failure', 'Սխալ բառ է։ Փորձիր նորից։');
     spawnParticles('rgba(255,220,230,0.9)');
     addWave(false);
     appShell.classList.remove('shake');
     void appShell.offsetWidth; // force reflow for restart
     appShell.classList.add('shake');
+    if (resetTimeoutId) {
+      clearTimeout(resetTimeoutId);
+    }
+    resetTimeoutId = setTimeout(() => {
+      setState('state-neutral', 'Սպասում եմ քո գուշակությանը…');
+      resetParticles();
+      resetTimeoutId = null;
+    }, 2500);
   };
 
-  form.addEventListener('submit', (event) => {
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const value = sanitizeText(input.value.trim());
     attempts += 1;
     updateAttempts();
 
-    const isCorrect = value === SECRET_WORD;
+    const enteredHash = await hashText(value);
+    const isCorrect = enteredHash === SECRET_HASH;
     if (isCorrect) {
       handleSuccess();
     } else {
@@ -96,16 +118,20 @@
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
       input.value = '';
-      setState('state-neutral', 'Waiting for your guess…');
+      if (resetTimeoutId) {
+        clearTimeout(resetTimeoutId);
+        resetTimeoutId = null;
+      }
+      setState('state-neutral', 'Սպասում եմ քո գուշակությանը…');
       resetParticles();
     }
   });
 
   // Animated placeholder cycling hints
   const placeholders = [
-    'Type the secret word…',
+    'Գաղտնի բառը մուտքագրիր…',
     'Գրի՛ր գաղտնի բառը…',
-    'One shot to turn the page green!'
+    'Մի փորձ, որ էջը կանաչեցնես․'
   ];
   let placeholderIndex = 0;
   setInterval(() => {
