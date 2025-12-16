@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
-  <title>Secret Word Quest</title>
+  <title>Գաղտնի բառի որոնում</title>
   <link rel="preload" href="style.css" as="style">
   <link rel="preload" href="script.js" as="script">
   <link rel="stylesheet" href="style.css">
@@ -15,23 +15,23 @@
     <header class="title">
       <div class="sparkle" aria-hidden="true"></div>
       <h1>Գտիր գաղտնի բառը</h1>
-      <p>Type the secret word and press Enter</p>
+      <p>Գաղտնի բառը մուտքագրիր և սեղմիր Enter</p>
     </header>
 
     <main>
       <form id="word-form" novalidate autocomplete="off" spellcheck="false">
         <div class="input-wrapper">
           <div class="halo" aria-hidden="true"></div>
-          <input id="word-input" name="word" type="text" placeholder="Type the secret word…" aria-label="Secret word" maxlength="32" inputmode="text" autocomplete="off" autocapitalize="none" />
-          <button type="submit" class="submit-btn" aria-label="Submit secret word">
+          <input id="word-input" name="word" type="text" placeholder="Մուտքագրիր գաղտնի բառը…" aria-label="Գաղտնի բառ" maxlength="32" inputmode="text" autocomplete="off" autocapitalize="none" />
+          <button type="submit" class="submit-btn" aria-label="Գործարկիր գաղտնի բառի ստուգումը">
             <span class="btn-bg"></span>
-            <span class="btn-label">Reveal</span>
+            <span class="btn-label">Բացել</span>
           </button>
         </div>
       </form>
 
       <section class="status" aria-live="assertive" role="status">
-        <p id="status-message">Waiting for your guess…</p>
+        <p id="status-message">Սպասում եմ քո գուշակությանը…</p>
         <div class="attempts" id="attempt-counter" aria-live="polite"></div>
       </section>
     </main>
