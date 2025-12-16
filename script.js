@@ -77,7 +77,7 @@
       clearTimeout(resetTimeoutId);
       resetTimeoutId = null;
     }
-    setState('state-success', 'Ճիշտ է! 🍇 Գաղտնի բառը գտնված է։');
+    setState('state-success', 'Ճիշտ է! Գաղտնի բառը գտնված է։');
     spawnParticles('#d2fff0');
     addWave(true);
   };
@@ -93,7 +93,7 @@
       clearTimeout(resetTimeoutId);
     }
     resetTimeoutId = setTimeout(() => {
-      setState('state-neutral', 'Սպասում եմ քո գուշակությանը…');
+      setState('state-neutral', 'Սպասում եմ քո ՀԱՂԹԱՆԱԿԻՆ');
       resetParticles();
       resetTimeoutId = null;
     }, 2500);
@@ -122,16 +122,17 @@
         clearTimeout(resetTimeoutId);
         resetTimeoutId = null;
       }
-      setState('state-neutral', 'Սպասում եմ քո գուշակությանը…');
+      setState('state-neutral', 'Սպասում եմ քո ՀԱՂԹԱՆԱԿԻՆ');
       resetParticles();
     }
   });
 
   // Animated placeholder cycling hints
   const placeholders = [
-    'Գաղտնի բառը մուտքագրիր…',
-    'Գրի՛ր գաղտնի բառը…',
-    'Մի փորձ, որ էջը կանաչեցնես․'
+    'Ուշադիր եղիր դիսքորդում...',
+    'Ուշադիր կարդա մտքերը...',
+    'Մանրուքնեը կարևոր են...',
+    'Մի շտապիր, միգուցե դեռ ժամանակը չէ...',
   ];
   let placeholderIndex = 0;
   setInterval(() => {
