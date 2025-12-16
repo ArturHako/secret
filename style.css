@@ -232,6 +232,57 @@ body.state-failure .glow-backdrop { opacity: 0.9; filter: blur(50px) saturate(1.
 body.state-success .input-wrapper { border-color: rgba(51,255,153,0.6); }
 body.state-failure .input-wrapper { border-color: rgba(255,90,122,0.6); }
 
+.global-counter {
+  position: relative;
+  margin: 2.2rem auto 0;
+  padding: 1.4rem 1.8rem;
+  max-width: 520px;
+  background: linear-gradient(145deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+  border-radius: 18px;
+  border: 1px solid rgba(255,255,255,0.12);
+  box-shadow: var(--shadow-strong), inset 0 0 0 1px rgba(255,255,255,0.04);
+  overflow: hidden;
+}
+
+.counter-glow {
+  position: absolute;
+  inset: -15%;
+  background: radial-gradient(circle at 20% 30%, rgba(93,240,255,0.35), transparent 45%),
+              radial-gradient(circle at 80% 70%, rgba(183,107,255,0.25), transparent 40%);
+  filter: blur(40px);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.counter-content {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
+
+.counter-label {
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  color: rgba(232, 227, 255, 0.78);
+}
+
+.counter-value {
+  font-size: clamp(2.2rem, 6vw, 3rem);
+  font-weight: 700;
+  color: #f2f8ff;
+  text-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 18px rgba(93, 240, 255, 0.45);
+  margin: 0.2rem 0;
+  letter-spacing: 0.05em;
+}
+
+.counter-hint {
+  margin: 0;
+  color: rgba(232, 227, 255, 0.7);
+  font-size: 0.9rem;
+  letter-spacing: 0.01em;
+}
+
 /* Particle styling */
 #particles {
   position: absolute;
