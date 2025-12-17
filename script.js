@@ -2,6 +2,9 @@
   'use strict';
 
   const SECRET_HASH = '712ea8f50208e6a67d3ab685c46d80076efedf6069e7c9662612f5d3d4937dc8';
+  const MAX_ATTEMPTS_PER_HOUR = 3;
+  const ATTEMPT_WINDOW_MS = 60 * 60 * 1000;
+  const ATTEMPTS_STORAGE_KEY = 'secret-word-attempts';
   const form = document.getElementById('word-form');
   const input = document.getElementById('word-input');
   const statusMessage = document.getElementById('status-message');
@@ -9,8 +12,29 @@
   const particlesRoot = document.getElementById('particles');
   const appShell = document.getElementById('app');
 
+  let attemptTimestamps = [];
   let attempts = 0;
   let resetTimeoutId = null;
+
+  const loadAttempts = () => {
+    const now = Date.now();
+    try {
+      const stored = localStorage.getItem(ATTEMPTS_STORAGE_KEY);
+      const parsed = stored ? JSON.parse(stored) : [];
+      if (Array.isArray(parsed)) {
+        attemptTimestamps = parsed.filter((timestamp) => now - timestamp < ATTEMPT_WINDOW_MS);
+      } else {
+        attemptTimestamps = [];
+      }
+    } catch (error) {
+      attemptTimestamps = [];
+    }
+    attempts = attemptTimestamps.length;
+  };
+
+  const persistAttempts = () => {
+    localStorage.setItem(ATTEMPTS_STORAGE_KEY, JSON.stringify(attemptTimestamps));
+  };
 
   const hashText = async (value) => {
     const encoder = new TextEncoder();
@@ -58,7 +82,9 @@
   };
 
   const updateAttempts = () => {
-    attemptCounter.textContent = attempts > 0 ? `Փորձեր՝ ${attempts}` : '';
+    attemptCounter.textContent = attempts > 0
+      ? `Փորձեր՝ ${attempts}/${MAX_ATTEMPTS_PER_HOUR} (վերջին ժամում)`
+      : `Առկա են ${MAX_ATTEMPTS_PER_HOUR} փորձեր յուրաքանչյուր ժամում`;
   };
 
   const setState = (state, message) => {
@@ -101,8 +127,23 @@
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+
+    loadAttempts();
+    updateAttempts();
+
+    if (attempts >= MAX_ATTEMPTS_PER_HOUR) {
+      setState('state-failure', 'Այս ժամվա 3 փորձերն արդեն օգտագործված են։ Խնդրում եմ սպասիր։');
+      addWave(false);
+      appShell.classList.remove('shake');
+      void appShell.offsetWidth;
+      appShell.classList.add('shake');
+      return;
+    }
+
     const value = sanitizeText(input.value.trim());
     attempts += 1;
+    attemptTimestamps.push(Date.now());
+    persistAttempts();
     updateAttempts();
 
     const enteredHash = await hashText(value);
@@ -140,5 +181,6 @@
     input.setAttribute('placeholder', placeholders[placeholderIndex]);
   }, 3500);
 
+  loadAttempts();
   updateAttempts();
 })();
